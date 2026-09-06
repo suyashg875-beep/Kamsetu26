@@ -10,33 +10,134 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedRequestsRouteImport } from './routes/_authenticated/requests'
+import { Route as AuthenticatedProviderProviderIdRouteImport } from './routes/_authenticated/provider.$providerId'
+import { Route as AuthenticatedRequestProviderIdRouteImport } from './routes/_authenticated/request.$providerId'
+import { Route as AuthenticatedServicesCategoryRouteImport } from './routes/_authenticated/services.$category'
+import { Route as AuthenticatedProvidersCategoryProblemRouteImport } from './routes/_authenticated/providers.$category.$problem'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRequestsRoute = AuthenticatedRequestsRouteImport.update({
+  id: '/requests',
+  path: '/requests',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedProviderProviderIdRoute =
+  AuthenticatedProviderProviderIdRouteImport.update({
+    id: '/provider/$providerId',
+    path: '/provider/$providerId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRequestProviderIdRoute =
+  AuthenticatedRequestProviderIdRouteImport.update({
+    id: '/request/$providerId',
+    path: '/request/$providerId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedServicesCategoryRoute =
+  AuthenticatedServicesCategoryRouteImport.update({
+    id: '/services/$category',
+    path: '/services/$category',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedProvidersCategoryProblemRoute =
+  AuthenticatedProvidersCategoryProblemRouteImport.update({
+    id: '/providers/$category/$problem',
+    path: '/providers/$category/$problem',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/requests': typeof AuthenticatedRequestsRoute
+  '/provider/$providerId': typeof AuthenticatedProviderProviderIdRoute
+  '/request/$providerId': typeof AuthenticatedRequestProviderIdRoute
+  '/services/$category': typeof AuthenticatedServicesCategoryRoute
+  '/providers/$category/$problem': typeof AuthenticatedProvidersCategoryProblemRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/requests': typeof AuthenticatedRequestsRoute
+  '/provider/$providerId': typeof AuthenticatedProviderProviderIdRoute
+  '/request/$providerId': typeof AuthenticatedRequestProviderIdRoute
+  '/services/$category': typeof AuthenticatedServicesCategoryRoute
+  '/providers/$category/$problem': typeof AuthenticatedProvidersCategoryProblemRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_authenticated/requests': typeof AuthenticatedRequestsRoute
+  '/_authenticated/provider/$providerId': typeof AuthenticatedProviderProviderIdRoute
+  '/_authenticated/request/$providerId': typeof AuthenticatedRequestProviderIdRoute
+  '/_authenticated/services/$category': typeof AuthenticatedServicesCategoryRoute
+  '/_authenticated/providers/$category/$problem': typeof AuthenticatedProvidersCategoryProblemRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/requests'
+    | '/provider/$providerId'
+    | '/request/$providerId'
+    | '/services/$category'
+    | '/providers/$category/$problem'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/requests'
+    | '/provider/$providerId'
+    | '/request/$providerId'
+    | '/services/$category'
+    | '/providers/$category/$problem'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/dashboard'
+    | '/_authenticated/requests'
+    | '/_authenticated/provider/$providerId'
+    | '/_authenticated/request/$providerId'
+    | '/_authenticated/services/$category'
+    | '/_authenticated/providers/$category/$problem'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +149,91 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/requests': {
+      id: '/_authenticated/requests'
+      path: '/requests'
+      fullPath: '/requests'
+      preLoaderRoute: typeof AuthenticatedRequestsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/provider/$providerId': {
+      id: '/_authenticated/provider/$providerId'
+      path: '/provider/$providerId'
+      fullPath: '/provider/$providerId'
+      preLoaderRoute: typeof AuthenticatedProviderProviderIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/request/$providerId': {
+      id: '/_authenticated/request/$providerId'
+      path: '/request/$providerId'
+      fullPath: '/request/$providerId'
+      preLoaderRoute: typeof AuthenticatedRequestProviderIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/services/$category': {
+      id: '/_authenticated/services/$category'
+      path: '/services/$category'
+      fullPath: '/services/$category'
+      preLoaderRoute: typeof AuthenticatedServicesCategoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/providers/$category/$problem': {
+      id: '/_authenticated/providers/$category/$problem'
+      path: '/providers/$category/$problem'
+      fullPath: '/providers/$category/$problem'
+      preLoaderRoute: typeof AuthenticatedProvidersCategoryProblemRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+  AuthenticatedRequestsRoute: typeof AuthenticatedRequestsRoute
+  AuthenticatedProviderProviderIdRoute: typeof AuthenticatedProviderProviderIdRoute
+  AuthenticatedRequestProviderIdRoute: typeof AuthenticatedRequestProviderIdRoute
+  AuthenticatedServicesCategoryRoute: typeof AuthenticatedServicesCategoryRoute
+  AuthenticatedProvidersCategoryProblemRoute: typeof AuthenticatedProvidersCategoryProblemRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+  AuthenticatedRequestsRoute: AuthenticatedRequestsRoute,
+  AuthenticatedProviderProviderIdRoute: AuthenticatedProviderProviderIdRoute,
+  AuthenticatedRequestProviderIdRoute: AuthenticatedRequestProviderIdRoute,
+  AuthenticatedServicesCategoryRoute: AuthenticatedServicesCategoryRoute,
+  AuthenticatedProvidersCategoryProblemRoute:
+    AuthenticatedProvidersCategoryProblemRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
