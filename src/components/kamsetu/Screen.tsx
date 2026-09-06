@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, type LinkProps } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import { useAuth } from "@/lib/kamsetu/auth";
@@ -49,10 +49,10 @@ export function AppHeader() {
   );
 }
 
-export function BackLink({ to, label }: { to: string; label: string }) {
+export function BackLink({ label, ...props }: LinkProps & { label: string }) {
   return (
     <Link
-      to={to}
+      {...props}
       className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft transition-colors hover:text-terra"
     >
       <span aria-hidden="true">←</span> {label}
@@ -77,7 +77,7 @@ export function SectionHeading({
   meta,
 }: {
   title: string;
-  meta?: string;
+  meta?: string | undefined;
 }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
