@@ -11,8 +11,8 @@ type ProviderSearch = { category: string; problem: string };
 
 export const Route = createFileRoute("/_authenticated/provider/$providerId")({
   validateSearch: (search: Record<string, unknown>): ProviderSearch => ({
-    category: typeof search.category === "string" ? search.category : "",
-    problem: typeof search.problem === "string" ? search.problem : "",
+    category: typeof search["category"] === "string" ? search["category"] : "",
+    problem: typeof search["problem"] === "string" ? search["problem"] : "",
   }),
   head: () => ({
     meta: [

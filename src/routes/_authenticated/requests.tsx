@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/requests")({
       },
     ],
   }),
-  component: MyRequests;
+  component: MyRequests,
 });
 
 const STATUS_LABEL: Record<ServiceRequestStatus, string> = {
