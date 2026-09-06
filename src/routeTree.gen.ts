@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedProviderProviderIdRouteImport } from './routes/_authenticated/provider.$providerId'
+import { Route as AuthenticatedRequestProviderIdRouteImport } from './routes/_authenticated/request.$providerId'
 import { Route as AuthenticatedServicesCategoryRouteImport } from './routes/_authenticated/services.$category'
 import { Route as AuthenticatedProvidersCategoryProblemRouteImport } from './routes/_authenticated/providers.$category.$problem'
 
@@ -42,6 +43,12 @@ const AuthenticatedProviderProviderIdRoute =
     path: '/provider/$providerId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRequestProviderIdRoute =
+  AuthenticatedRequestProviderIdRouteImport.update({
+    id: '/request/$providerId',
+    path: '/request/$providerId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedServicesCategoryRoute =
   AuthenticatedServicesCategoryRouteImport.update({
     id: '/services/$category',
@@ -60,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/provider/$providerId': typeof AuthenticatedProviderProviderIdRoute
+  '/request/$providerId': typeof AuthenticatedRequestProviderIdRoute
   '/services/$category': typeof AuthenticatedServicesCategoryRoute
   '/providers/$category/$problem': typeof AuthenticatedProvidersCategoryProblemRoute
 }
@@ -68,6 +76,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/provider/$providerId': typeof AuthenticatedProviderProviderIdRoute
+  '/request/$providerId': typeof AuthenticatedRequestProviderIdRoute
   '/services/$category': typeof AuthenticatedServicesCategoryRoute
   '/providers/$category/$problem': typeof AuthenticatedProvidersCategoryProblemRoute
 }
@@ -78,6 +87,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/provider/$providerId': typeof AuthenticatedProviderProviderIdRoute
+  '/_authenticated/request/$providerId': typeof AuthenticatedRequestProviderIdRoute
   '/_authenticated/services/$category': typeof AuthenticatedServicesCategoryRoute
   '/_authenticated/providers/$category/$problem': typeof AuthenticatedProvidersCategoryProblemRoute
 }
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/provider/$providerId'
+    | '/request/$providerId'
     | '/services/$category'
     | '/providers/$category/$problem'
   fileRoutesByTo: FileRoutesByTo
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/provider/$providerId'
+    | '/request/$providerId'
     | '/services/$category'
     | '/providers/$category/$problem'
   id:
@@ -105,6 +117,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/dashboard'
     | '/_authenticated/provider/$providerId'
+    | '/_authenticated/request/$providerId'
     | '/_authenticated/services/$category'
     | '/_authenticated/providers/$category/$problem'
   fileRoutesById: FileRoutesById
@@ -152,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedProviderProviderIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/request/$providerId': {
+      id: '/_authenticated/request/$providerId'
+      path: '/request/$providerId'
+      fullPath: '/request/$providerId'
+      preLoaderRoute: typeof AuthenticatedRequestProviderIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/services/$category': {
       id: '/_authenticated/services/$category'
       path: '/services/$category'
@@ -172,6 +192,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedProviderProviderIdRoute: typeof AuthenticatedProviderProviderIdRoute
+  AuthenticatedRequestProviderIdRoute: typeof AuthenticatedRequestProviderIdRoute
   AuthenticatedServicesCategoryRoute: typeof AuthenticatedServicesCategoryRoute
   AuthenticatedProvidersCategoryProblemRoute: typeof AuthenticatedProvidersCategoryProblemRoute
 }
@@ -179,6 +200,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedProviderProviderIdRoute: AuthenticatedProviderProviderIdRoute,
+  AuthenticatedRequestProviderIdRoute: AuthenticatedRequestProviderIdRoute,
   AuthenticatedServicesCategoryRoute: AuthenticatedServicesCategoryRoute,
   AuthenticatedProvidersCategoryProblemRoute:
     AuthenticatedProvidersCategoryProblemRoute,
