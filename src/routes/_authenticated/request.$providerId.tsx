@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
 import { BackLink, Screen, SectionHeading } from "@/components/kamsetu/Screen";
@@ -27,29 +27,51 @@ export const Route = createFileRoute("/_authenticated/request/$providerId")({
       { property: "og:title", content: "Request a service — KamSetu" },
       {
         property: "og:description",
-        content: "Confirm your address and payment method, then send the request.",
+        content:
+          "Confirm your address and payment method, then send the request.",
       },
     ],
   }),
   component: RequestPage,
   errorComponent: () => (
     <Screen>
-      <NoticeBlock title="Couldn't open this request" body="Please go back and try again." />
+      <NoticeBlock
+        title="Couldn't open this request"
+        body="Please go back and try again."
+      />
       <BackLink to="/dashboard" label="Back to services" />
     </Screen>
   ),
 });
 
-const PAYMENT_OPTIONS: { value: PaymentMethod; label: string; hint: string }[] = [
-  { value: "cash", label: "Cash on visit", hint: "Pay the provider directly" },
-  { value: "upi", label: "UPI", hint: "Pay by UPI after the work" },
-  { value: "card", label: "Card", hint: "Debit or credit card" },
+const PAYMENT_OPTIONS: {
+  value: PaymentMethod;
+  label: string;
+  hint: string;
+}[] = [
+  {
+    value: "cash",
+    label: "Cash on visit",
+    hint: "Pay the provider directly",
+  },
+  {
+    value: "upi",
+    label: "UPI",
+    hint: "Pay by UPI after the work",
+  },
+  {
+    value: "card",
+    label: "Card",
+    hint: "Debit or credit card",
+  },
 ];
 
 function RequestPage() {
   const { providerId } = Route.useParams();
   const { category, problem } = Route.useSearch();
   const { profile } = useAuth();
+  const navigate = useNavigate();
+
   const categoryRow = findCategory(category);
   const problemRow = findProblem(category, problem);
 
@@ -59,9 +81,12 @@ function RequestPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     setError(null);
     setBusy(true);
+
     const form = new FormData(event.currentTarget);
+
     try {
       await createServiceRequest({
         providerId,
@@ -71,9 +96,11 @@ function RequestPage() {
         paymentMethod: payment,
         notes: String(form.get("notes") ?? ""),
       });
+
+      // Request successfully created → go to customer dashboard
+      await navigate({ to: "/dashboard" });
     } catch (caught) {
       setError(describeError(caught));
-    } finally {
       setBusy(false);
     }
   }
@@ -84,9 +111,11 @@ function RequestPage() {
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-terra">
           {categoryRow?.name ?? "Service"}
         </p>
+
         <h1 className="mt-1 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink">
           Request service
         </h1>
+
         {problemRow ? (
           <p className="mt-2 text-[15px] text-ink-soft">{problemRow.name}</p>
         ) : null}
@@ -94,11 +123,13 @@ function RequestPage() {
 
       <form onSubmit={handleSubmit} className="mt-8">
         <SectionHeading title="Where should they come?" />
+
         <div className="panel mt-4 space-y-4 rounded-[20px] p-5">
           <label className="block">
             <span className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
               Address
             </span>
+
             <textarea
               name="address"
               required
@@ -108,10 +139,12 @@ function RequestPage() {
               className="mt-1 w-full rounded-2xl bg-card/80 px-4 py-3 text-[15px] text-ink outline-none ring-1 ring-border placeholder:text-ink-soft/60 focus:ring-2 focus:ring-terra"
             />
           </label>
+
           <label className="block">
             <span className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
               Notes (optional)
             </span>
+
             <input
               name="notes"
               placeholder="Anything the provider should know"
@@ -122,6 +155,7 @@ function RequestPage() {
 
         <div className="mt-8">
           <SectionHeading title="Payment method" />
+
           <div className="mt-4 space-y-3">
             {PAYMENT_OPTIONS.map((option) => (
               <button
@@ -139,15 +173,21 @@ function RequestPage() {
                   <span className="block font-display text-base font-bold">
                     {option.label}
                   </span>
+
                   <span
                     className={`block text-xs ${
-                      payment === option.value ? "text-cream/70" : "text-ink-soft"
+                      payment === option.value
+                        ? "text-cream/70"
+                        : "text-ink-soft"
                     }`}
                   >
                     {option.hint}
                   </span>
                 </span>
-                <span aria-hidden="true">{payment === option.value ? "✓" : "○"}</span>
+
+                <span aria-hidden="true">
+                  {payment === option.value ? "✓" : "○"}
+                </span>
               </button>
             ))}
           </div>

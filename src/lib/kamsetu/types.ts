@@ -46,6 +46,8 @@ export type ServiceProvider = {
   experienceYears: number;
   /** service_providers.availability e.g. "Available now" */
   availability: string;
+  /** service_providers.is_available */
+  isAvailable: boolean;
   /** service_providers.approx_charge — INR */
   approxCharge: number;
   /** service_providers.rating */

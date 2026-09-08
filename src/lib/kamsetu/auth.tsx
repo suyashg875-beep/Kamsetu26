@@ -313,6 +313,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           setProfile(null);
           setStatus("signed-out");
+
+          /*
+           * Immediately redirect to the login page after logout.
+           * This prevents the user from remaining on the current
+           * protected page until a manual browser reload.
+           */
+          window.location.href = "/auth";
         } catch (error) {
           console.error("Sign out error:", error);
           throw new Error(describeError(error));

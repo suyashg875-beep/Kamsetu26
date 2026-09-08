@@ -122,6 +122,8 @@ function mapProvider(row: {
       ? "Available now"
       : "Currently unavailable",
 
+    isAvailable: Boolean(row.is_available),
+
     approxCharge: Number(row.approximate_charge ?? 0),
 
     rating:

@@ -1,4 +1,8 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  Link,
+  useNavigate,
+} from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
 import { Screen } from "@/components/kamsetu/Screen";
@@ -6,6 +10,7 @@ import { FormMessage } from "@/components/kamsetu/StateBlocks";
 import { useAuth } from "@/lib/kamsetu/auth";
 import { describeError } from "@/lib/kamsetu/backend";
 import { DEFAULT_CITY } from "@/lib/kamsetu/catalog";
+import { supabase } from "@/lib/supabase";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -53,6 +58,7 @@ function Field({
       <span className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-soft">
         {label}
       </span>
+
       <input
         name={name}
         type={type}
@@ -70,12 +76,14 @@ function Field({
 function AuthPage() {
   const { signIn, signUp } = useAuth();
   const navigate = useNavigate();
+
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     setError(null);
     setBusy(true);
 
@@ -84,27 +92,114 @@ function AuthPage() {
     try {
       console.log("LOGIN/SIGNUP STARTED");
 
+      /*
+       * =====================================================
+       * LOGIN
+       * =====================================================
+       */
       if (mode === "login") {
         await signIn(
           String(form.get("email")),
-          String(form.get("password"))
+          String(form.get("password")),
         );
-      } else {
-        await signUp({
-          fullName: String(form.get("fullName")),
-          mobile: String(form.get("mobile")),
-          email: String(form.get("email")),
-          password: String(form.get("password")),
-          address: String(form.get("address")),
-          city: String(form.get("city")),
-          pincode: String(form.get("pincode")),
+
+        /*
+         * Get the currently logged-in Supabase Auth user.
+         */
+        const {
+          data: { user },
+          error: userError,
+        } = await supabase.auth.getUser();
+
+        if (userError) {
+          throw new Error(
+            `Unable to identify the logged-in user: ${userError.message}`,
+          );
+        }
+
+        if (!user) {
+          throw new Error("Unable to identify the logged-in user.");
+        }
+
+        console.log("AUTH USER:", user.id);
+
+        /*
+         * Get the user's profile and role.
+         */
+        const { data: profile, error: profileError } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .maybeSingle();
+
+        if (profileError) {
+          throw new Error(
+            `Unable to load your profile: ${profileError.message}`,
+          );
+        }
+
+        if (!profile) {
+          throw new Error(
+            "Your profile was not found. Please contact support.",
+          );
+        }
+
+        console.log("USER ROLE:", profile.role);
+
+        /*
+         * =====================================================
+         * PROVIDER → PROVIDER DASHBOARD
+         * =====================================================
+         */
+        if (profile.role === "provider") {
+          console.log(
+            "PROVIDER LOGIN - NAVIGATING TO PROVIDER DASHBOARD",
+          );
+
+          await navigate({
+            to: "/provider-dashboard",
+          });
+
+          return;
+        }
+
+        /*
+         * =====================================================
+         * CUSTOMER → CUSTOMER DASHBOARD
+         * =====================================================
+         */
+        console.log("CUSTOMER LOGIN - NAVIGATING TO DASHBOARD");
+
+        await navigate({
+          to: "/dashboard",
         });
+
+        return;
       }
-      
 
-      console.log("AUTH SUCCESS - NAVIGATING TO DASHBOARD");
+      /*
+       * =====================================================
+       * CUSTOMER SIGN UP
+       * =====================================================
+       */
+      await signUp({
+        fullName: String(form.get("fullName")),
+        mobile: String(form.get("mobile")),
+        email: String(form.get("email")),
+        password: String(form.get("password")),
+        address: String(form.get("address")),
+        city: String(form.get("city")),
+        pincode: String(form.get("pincode")),
+      });
 
-      window.location.href = "/dashboard";
+      console.log("SIGNUP SUCCESS - NAVIGATING TO CUSTOMER DASHBOARD");
+
+      /*
+       * New registrations are customer accounts.
+       */
+      await navigate({
+        to: "/dashboard",
+      });
     } catch (caught) {
       console.error("AUTH ERROR:", caught);
       setError(describeError(caught));
@@ -112,12 +207,14 @@ function AuthPage() {
       setBusy(false);
     }
   }
+
   return (
     <Screen>
       <section className="mt-8">
         <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-ink">
           {mode === "login" ? "Welcome back" : "Create your account"}
         </h1>
+
         <p className="mt-2 max-w-[42ch] text-[15px] leading-relaxed text-ink-soft text-pretty">
           {mode === "login"
             ? "Log in with your email and password to see your requests."
@@ -143,10 +240,18 @@ function AuthPage() {
         ))}
       </div>
 
-      <form onSubmit={handleSubmit} className="panel mt-4 space-y-4 rounded-[20px] p-5">
+      <form
+        onSubmit={handleSubmit}
+        className="panel mt-4 space-y-4 rounded-[20px] p-5"
+      >
         {mode === "signup" ? (
           <>
-            <Field label="Full name" name="fullName" autoComplete="name" />
+            <Field
+              label="Full name"
+              name="fullName"
+              autoComplete="name"
+            />
+
             <Field
               label="Mobile number"
               name="mobile"
@@ -165,19 +270,48 @@ function AuthPage() {
           inputMode="email"
           autoComplete="email"
         />
+
         <Field
           label="Password"
           name="password"
           type="password"
-          autoComplete={mode === "login" ? "current-password" : "new-password"}
+          autoComplete={
+            mode === "login" ? "current-password" : "new-password"
+          }
         />
+
+        {mode === "login" ? (
+          <div className="flex justify-end">
+            <Link
+              to="/forgot-password"
+              className="text-sm font-semibold text-terra transition-colors hover:underline"
+            >
+              Forgot Password?
+            </Link>
+          </div>
+        ) : null}
 
         {mode === "signup" ? (
           <>
-            <Field label="Address" name="address" autoComplete="street-address" />
+            <Field
+              label="Address"
+              name="address"
+              autoComplete="street-address"
+            />
+
             <div className="grid grid-cols-2 gap-3">
-              <Field label="City" name="city" defaultValue={DEFAULT_CITY} />
-              <Field label="Pincode" name="pincode" inputMode="numeric" placeholder="424001" />
+              <Field
+                label="City"
+                name="city"
+                defaultValue={DEFAULT_CITY}
+              />
+
+              <Field
+                label="Pincode"
+                name="pincode"
+                inputMode="numeric"
+                placeholder="424001"
+              />
             </div>
           </>
         ) : null}
@@ -192,10 +326,13 @@ function AuthPage() {
             : mode === "login"
               ? "Log in"
               : "Create account"}
+
           <span aria-hidden="true">→</span>
         </button>
 
-        {error ? <FormMessage tone="error" message={error} /> : null}
+        {error ? (
+          <FormMessage tone="error" message={error} />
+        ) : null}
       </form>
 
       <Link
