@@ -1,32 +1,42 @@
 /**
- * Shapes mirror the tables that already exist in the project's Supabase
- * database. Nothing here creates or seeds data — these are read models used by
- * the UI so the queries in `queries.ts` can be pointed at the real tables.
+ * KamSetu application data types.
  *
- * profiles, service_categories, service_problems, service_providers,
- * provider_services, service_requests
+ * These types match the data used by the Supabase database
+ * and the React/TanStack Query frontend.
  */
 
 export type ServiceCategory = {
-  /** service_categories.id (uuid) once connected */
+  /** service_categories.id */
   id: string;
+
   /** service_categories.slug */
   slug: string;
+
   /** service_categories.name */
   name: string;
-  /** short helper line shown under the name */
+
+  /** Short helper line shown under the name */
   tagline: string;
-  /** accent used by the UI, derived locally from the slug */
-  accent: "terra" | "jewel" | "saffron" | "ink" | "terra-deep";
+
+  /** Accent used by the UI */
+  accent:
+    | "terra"
+    | "jewel"
+    | "saffron"
+    | "ink"
+    | "terra-deep";
 };
 
 export type ServiceProblem = {
   /** service_problems.id */
   id: string;
-  /** service_problems.slug */
+
+  /** Slug generated from problem name */
   slug: string;
-  /** service_problems.category_slug -> service_categories.slug */
+
+  /** Parent category slug */
   categorySlug: string;
+
   /** service_problems.name */
   name: string;
 };
@@ -34,87 +44,210 @@ export type ServiceProblem = {
 export type ServiceProvider = {
   /** service_providers.id */
   id: string;
+
   /** service_providers.full_name */
   name: string;
+
   /** service_providers.profession */
   profession: string;
+
   /** service_providers.area */
   area: string;
+
   /** service_providers.city */
   city: string;
+
   /** service_providers.experience_years */
   experienceYears: number;
-  /** service_providers.availability e.g. "Available now" */
+
+  /** Human-readable availability text */
   availability: string;
+
   /** service_providers.is_available */
   isAvailable: boolean;
-  /** service_providers.approx_charge — INR */
+
+  /** Current work status */
+  workStatus: "available" | "busy";
+
+  /** service_providers.approximate_charge */
   approxCharge: number;
+
   /** service_providers.rating */
   rating: number | null;
-  /** service_providers.is_verified */
+
+  /** service_providers.verification_status */
   isVerified: boolean;
+
   /** service_providers.phone */
   phone: string | null;
-  /** service_providers.photo_url */
+
+  /** service_providers.profile_image_url */
   photoUrl: string | null;
 };
 
-export type PaymentMethod = "cash" | "upi" | "card";
+export type PaymentMethod =
+  | "cash"
+  | "upi"
+  | "card";
 
 export type ServiceRequestStatus =
   | "pending"
   | "accepted"
   | "in_progress"
   | "completed"
-  | "cancelled";
+  | "cancelled"
+  | "rejected"
+  | "expired";
 
 export type ServiceRequest = {
   /** service_requests.id */
   id: string;
+
   /** service_requests.created_at */
   createdAt: string;
-  /** service_requests.status */
+
+  /** Current request status */
   status: ServiceRequestStatus;
-  /** service_requests.payment_method */
+
+  /** Payment method */
   paymentMethod: PaymentMethod;
-  /** service_requests.address */
+
+  /** Service address */
   address: string;
-  /** service_requests.notes */
+
+  /** Customer notes */
   notes: string | null;
+
+  /** Requested service date */
+  preferredDate: string | null;
+
+  /** Requested service time */
+  preferredTime: string | null;
+
+  /** Latitude of service location */
+  latitude: number | null;
+
+  /** Longitude of service location */
+  longitude: number | null;
+
+  /** Google Maps URL */
+  googleMapsUrl: string | null;
+
+  /** Customer name */
+  customerName: string | null;
+
+  /** Customer phone */
+  customerPhone: string | null;
+
+  /** Person receiving the service */
+  bookingFor: "self" | "other";
+
+  /** Other person's name */
+  otherPersonName: string | null;
+
+  /** Other person's phone */
+  otherPersonPhone: string | null;
+
+  /** Other person's address */
+  otherPersonAddress: string | null;
+
+  /** Other person's landmark */
+  otherPersonLandmark: string | null;
+
+  /** Other person's notes */
+  otherPersonNotes: string | null;
+
+  /** Cancellation/rejection reason */
+  declineReason: string | null;
+
+  /** Who cancelled/rejected the request */
+  cancelledBy:
+    | "customer"
+    | "provider"
+    | "system"
+    | null;
+
+  /** Category name */
   categoryName: string;
+
+  /** Problem name */
   problemName: string;
+
+  /** Provider name */
   providerName: string;
+
+  /** Provider charge */
   approxCharge: number | null;
 };
 
 export type CustomerProfile = {
   /** profiles.id === auth.users.id */
   id: string;
+
+  /** Customer full name */
   fullName: string;
+
+  /** Customer mobile */
   mobile: string;
+
+  /** Customer email */
   email: string;
+
+  /** Saved address */
   address: string;
+
+  /** City */
   city: string;
+
+  /** Pincode */
   pincode: string;
 };
 
 export type SignUpInput = {
+  /** Customer/provider full name */
   fullName: string;
+
+  /** Mobile number */
   mobile: string;
+
+  /** Email */
   email: string;
-  /** Passed to Supabase Auth only. Never written to the profiles table. */
+
+  /** Passed only to Supabase Auth */
   password: string;
+
+  /** Address */
   address: string;
+
+  /** City */
   city: string;
+
+  /** Pincode */
   pincode: string;
 };
 
 export type NewServiceRequestInput = {
+  /** Selected service provider */
   providerId: string;
+
+  /** Service category slug */
   categorySlug: string;
+
+  /** Problem slug */
   problemSlug: string;
+
+  /** Service address */
   address: string;
+
+  /** Selected payment method */
   paymentMethod: PaymentMethod;
+
+  /** Optional customer notes */
   notes?: string;
+
+  /** Preferred service date */
+  preferredDate: string;
+
+  /** Preferred service time */
+  preferredTime: string;
 };

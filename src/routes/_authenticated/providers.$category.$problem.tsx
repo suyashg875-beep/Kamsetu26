@@ -5,18 +5,71 @@ import { ProviderCard } from "@/components/kamsetu/ProviderCard";
 import { BackLink, Screen, SectionHeading } from "@/components/kamsetu/Screen";
 import { LoadingList, NoticeBlock } from "@/components/kamsetu/StateBlocks";
 import { describeError } from "@/lib/kamsetu/backend";
-import { DEFAULT_CITY, findCategory, findProblem } from "@/lib/kamsetu/catalog";
+import {
+  DEFAULT_CITY,
+  findCategory,
+  findProblem,
+} from "@/lib/kamsetu/catalog";
 import { providersQuery } from "@/lib/kamsetu/queries";
+import { useLanguage } from "@/routes/__root";
 
-export const Route = createFileRoute("/_authenticated/providers/$category/$problem")({
+const categoryTranslations: Record<string, string> = {
+  plumbing: "प्लंबिंग",
+  "ac-repairing": "AC दुरुस्ती",
+  "fan-repairing": "पंखा दुरुस्ती",
+  "electricity-issue": "विद्युत समस्या",
+  "cooler-repairing": "कूलर दुरुस्ती",
+};
+
+const problemTranslations: Record<string, string> = {
+  "tap-leakage": "नळ गळती",
+  "pipe-cleaning": "पाईप साफसफाई",
+  "pipe-leakage": "पाईप गळती",
+  "toilet-issue": "टॉयलेट समस्या",
+  "drainage-cleaning": "ड्रेनेज साफसफाई",
+  "sewage-problem": "सांडपाणी समस्या",
+
+  "ac-repairing": "AC दुरुस्ती",
+  "ac-not-cooling": "AC थंड होत नाही",
+  "ac-water-leakage": "AC मधून पाणी गळत आहे",
+  "ac-not-turning-on": "AC सुरू होत नाही",
+  "ac-cleaning": "AC साफसफाई",
+  "ac-unusual-noise": "AC मधून विचित्र आवाज",
+
+  "fan-repairing": "पंखा दुरुस्ती",
+  "fan-not-working": "पंखा चालत नाही",
+  "fan-making-noise": "पंख्यातून आवाज येत आहे",
+  "fan-slow-speed": "पंख्याचा वेग कमी आहे",
+  "regulator-issue": "रेग्युलेटर समस्या",
+
+  "power-failure": "वीज पुरवठा खंडित",
+  "switch-or-socket-problem": "स्विच किंवा सॉकेट समस्या",
+  "wiring-problem": "वायरिंग समस्या",
+  "mcb-or-breaker-problem": "MCB किंवा ब्रेकर समस्या",
+  "light-connection": "लाईट कनेक्शन समस्या",
+
+  "cooler-repairing": "कूलर दुरुस्ती",
+  "cooler-not-starting": "कूलर सुरू होत नाही",
+  "water-pump-problem": "पाण्याच्या पंपाची समस्या",
+  "cooler-fan-problem": "कूलर फॅनची समस्या",
+  "water-leakage": "पाणी गळती",
+  "cooling-problem": "कूलिंगची समस्या",
+};
+
+export const Route = createFileRoute(
+  "/_authenticated/providers/$category/$problem",
+)({
   head: ({ params }) => {
     const problem = findProblem(params.category, params.problem);
+
     const title = problem
       ? `${problem.name} — providers in Dhule | KamSetu`
       : "Providers in Dhule — KamSetu";
+
     const description = problem
       ? `Verified providers in Dhule available for ${problem.name.toLowerCase()}, with experience, availability and approximate charges in ₹.`
       : "Verified home-service providers in Dhule with charges in ₹.";
+
     return {
       meta: [
         { title },
@@ -26,10 +79,15 @@ export const Route = createFileRoute("/_authenticated/providers/$category/$probl
       ],
     };
   },
+
   loader: ({ params }) => {
-    if (!findProblem(params.category, params.problem)) throw notFound();
+    if (!findProblem(params.category, params.problem)) {
+      throw notFound();
+    }
   },
+
   component: ProviderResults,
+
   notFoundComponent: () => (
     <Screen>
       <NoticeBlock
@@ -39,47 +97,92 @@ export const Route = createFileRoute("/_authenticated/providers/$category/$probl
       <BackLink to="/dashboard" label="Back to services" />
     </Screen>
   ),
+
   errorComponent: () => (
     <Screen>
-      <NoticeBlock title="Couldn't load providers" body="Please try again in a moment." />
+      <NoticeBlock
+        title="Couldn't load providers"
+        body="Please try again in a moment."
+      />
       <BackLink to="/dashboard" label="Back to services" />
     </Screen>
   ),
 });
 
 function ProviderResults() {
-  const { category: categorySlug, problem: problemSlug } = Route.useParams();
+  const {
+    category: categorySlug,
+    problem: problemSlug,
+  } = Route.useParams();
+
   const category = findCategory(categorySlug);
   const problem = findProblem(categorySlug, problemSlug);
-  const { data, isPending, isError, error, refetch } = useQuery(
-    providersQuery(categorySlug, problemSlug),
-  );
+
+  const {
+    data,
+    isPending,
+    isError,
+    error,
+    refetch,
+  } = useQuery(providersQuery(categorySlug, problemSlug));
+
+  const { language } = useLanguage();
 
   const providers = data ?? [];
+
+  const categoryName =
+    language === "mr"
+      ? categoryTranslations[categorySlug] ?? category?.name
+      : category?.name;
+
+  const problemName =
+    language === "mr"
+      ? problemTranslations[problemSlug] ?? problem?.name
+      : problem?.name;
 
   return (
     <Screen>
       <section className="mt-8">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-terra">
-          {category?.name}
+          {categoryName}
         </p>
+
         <h1 className="mt-1 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink">
-          {problem?.name}
+          {problemName}
         </h1>
-        <p className="mt-2 text-[15px] text-ink-soft">Providers in {DEFAULT_CITY}</p>
+
+        <p className="mt-2 text-[15px] text-ink-soft">
+          {language === "en"
+            ? `Providers in ${DEFAULT_CITY}`
+            : `${DEFAULT_CITY} मधील सेवा प्रदाते`}
+        </p>
       </section>
 
       <section className="mt-8">
         <SectionHeading
-          title="Matching providers"
-          meta={isPending || isError ? undefined : `${providers.length} found`}
+          title={
+            language === "en"
+              ? "Matching providers"
+              : "जुळणारे सेवा प्रदाते"
+          }
+          meta={
+            isPending || isError
+              ? undefined
+              : language === "en"
+                ? `${providers.length} found`
+                : `${providers.length} सापडले`
+          }
         />
 
         {isPending ? <LoadingList count={3} /> : null}
 
         {isError ? (
           <NoticeBlock
-            title="Providers can't be shown yet"
+            title={
+              language === "en"
+                ? "Providers can't be shown yet"
+                : "सेवा प्रदाते दाखवता येत नाहीत"
+            }
             body={describeError(error)}
             action={
               <button
@@ -87,7 +190,9 @@ function ProviderResults() {
                 onClick={() => void refetch()}
                 className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream ring-1 ring-card/20 transition-transform active:scale-[.97]"
               >
-                Try again
+                {language === "en"
+                  ? "Try again"
+                  : "पुन्हा प्रयत्न करा"}
               </button>
             }
           />
@@ -95,8 +200,16 @@ function ProviderResults() {
 
         {!isPending && !isError && providers.length === 0 ? (
           <NoticeBlock
-            title={`No providers for ${problem?.name}`}
-            body={`No one is listed for this problem in ${DEFAULT_CITY} right now. Try a nearby problem or check again later.`}
+            title={
+              language === "en"
+                ? `No providers for ${problem?.name}`
+                : `${problemName} साठी कोणतेही सेवा प्रदाते नाहीत`
+            }
+            body={
+              language === "en"
+                ? `No one is listed for this problem in ${DEFAULT_CITY} right now. Try a nearby problem or check again later.`
+                : `सध्या ${DEFAULT_CITY} मध्ये या समस्येसाठी कोणताही सेवा प्रदाता उपलब्ध नाही. दुसरी समस्या निवडा किंवा नंतर पुन्हा तपासा.`
+            }
           />
         ) : null}
 
@@ -110,7 +223,14 @@ function ProviderResults() {
         ))}
       </section>
 
-      <BackLink to="/services/$category" label="Back to problems" />
+      <BackLink
+        to="/services/$category"
+        label={
+          language === "en"
+            ? "Back to problems"
+            : "समस्यांकडे परत जा"
+        }
+      />
     </Screen>
   );
 }
